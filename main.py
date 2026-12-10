@@ -83,7 +83,15 @@ def parse_args():
         help="copiază toate parolele în clipboard",
     )
     args = parser.parse_args()
+    try:
+        args.pools = build_pools(args)
+    except ValueError as exc:
+        parser.error(str(exc))
+    return args
 
+
+def build_pools(args):
+    """Build the character pools from parsed options; raise ValueError if invalid."""
     pools = []
     if not args.no_uppercase:
         pools.append(UPPERCASE)
@@ -98,15 +106,13 @@ def parse_args():
         pools = ["".join(char for char in pool if char not in AMBIGUOUS) for pool in pools]
     pools = [pool for pool in pools if pool]
     if not pools:
-        parser.error("selectează cel puțin o categorie de caractere")
+        raise ValueError("selectează cel puțin o categorie de caractere")
     if args.length < len(pools):
-        parser.error(
+        raise ValueError(
             f"lungimea trebuie să fie cel puțin {len(pools)} pentru a include "
             "fiecare categorie selectată"
         )
-
-    args.pools = pools
-    return args
+    return pools
 
 
 def generate_password(pools, length):
